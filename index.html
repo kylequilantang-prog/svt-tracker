@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0E3A52" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<title>Tide — SVT Daily Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B2A3A;
+    --navy:#0E3A52;
+    --teal:#11A8B5;
+    --teal-deep:#0E8C98;
+    --aqua:#E6F7F8;
+    --aqua-2:#D2EFF2;
+    --foam:#F5FBFC;
+    --line:#CFE6EA;
+    --muted:#5A7A86;
+    --coral:#FF6B5C;
+    --coral-bg:#FFE9E6;
+    --amber:#E8920E;
+    --amber-bg:#FCEFD6;
+    --green:#1FA971;
+    --green-bg:#DDF4EA;
+    --shadow:0 6px 22px rgba(14,58,82,.10);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Inter",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 50% -10%, #1B5570 0%, rgba(27,85,112,0) 55%),
+      var(--foam);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:88px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  /* Header */
+  header{
+    position:relative;
+    color:#EAFBFC;
+    padding:22px 0 30px;
+    overflow:hidden;
+  }
+  header .wrap{position:relative;z-index:2}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand h1{
+    font-family:"Fraunces",serif;
+    font-weight:600;
+    font-size:26px;
+    letter-spacing:.2px;
+    margin:0;
+    line-height:1;
+  }
+  .brand .dot{font-size:13px;opacity:.85;font-weight:500;margin-top:6px}
+  .sub{margin:6px 0 0;font-size:13px;color:#BfE8ee;opacity:.95}
+  .waves{position:absolute;left:0;right:0;bottom:-1px;z-index:1;display:block;width:100%;height:42px}
+
+  /* Tabs (bottom) */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(160%) blur(10px);
+    border-top:1px solid var(--line);
+    padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+  }
+  nav.tabs .wrap{display:flex;gap:6px}
+  .tab{
+    flex:1;border:0;background:transparent;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 4px;border-radius:12px;color:var(--muted);
+    font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.2px;
+  }
+  .tab svg{width:22px;height:22px}
+  .tab.active{color:var(--teal-deep);background:var(--aqua)}
+
+  /* Cards */
+  main{padding-top:18px}
+  section.view{display:none}
+  section.view.active{display:block}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin:0 0 14px;box-shadow:var(--shadow);
+  }
+  .card h2{
+    font-family:"Fraunces",serif;font-weight:600;font-size:17px;margin:0 0 2px;
+  }
+  .card .hint{font-size:12.5px;color:var(--muted);margin:0 0 13px}
+  .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--teal-deep);margin:0 0 8px;display:flex;align-items:center;gap:7px;
+  }
+  .eyebrow .n{
+    width:18px;height:18px;border-radius:6px;background:var(--aqua);color:var(--teal-deep);
+    display:inline-flex;align-items:center;justify-content:center;font-size:11px;
+  }
+
+  /* Segmented (vs yesterday + cord etc) */
+  .seg{display:grid;gap:8px}
+  .seg.three{grid-template-columns:repeat(3,1fr)}
+  .seg.two{grid-template-columns:repeat(2,1fr)}
+  .seg button{
+    border:1.5px solid var(--line);background:#fff;border-radius:13px;
+    padding:12px 8px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);
+    cursor:pointer;line-height:1.25;transition:.12s;text-align:center;
+  }
+  .seg button .em{display:block;font-size:18px;margin-bottom:3px}
+  .seg button.on{border-color:var(--teal);background:var(--aqua);color:var(--teal-deep)}
+  .seg button.on.good{border-color:var(--green);background:var(--green-bg);color:#0c6b46}
+  .seg button.on.bad{border-color:var(--coral);background:var(--coral-bg);color:#b8362b}
+  .seg button.on.warn{border-color:var(--amber);background:var(--amber-bg);color:#8a5806}
+
+  /* Chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;
+    padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);
+    cursor:pointer;transition:.12s;
+  }
+  .chip.on{border-color:var(--teal);background:var(--aqua);color:var(--teal-deep)}
+  .chip.flag.on{border-color:var(--amber);background:var(--amber-bg);color:#8a5806}
+
+  /* Pain slider */
+  .painwrap{display:flex;align-items:center;gap:16px}
+  .painnum{
+    font-family:"Fraunces",serif;font-size:44px;font-weight:600;line-height:1;
+    width:74px;text-align:center;color:var(--teal-deep);
+  }
+  .painnum small{display:block;font-family:"Inter";font-size:11px;font-weight:600;color:var(--muted);margin-top:4px;letter-spacing:.3px}
+  .slider{flex:1}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;
+    background:linear-gradient(90deg,#7FD8DE,#11A8B5 55%,#FF8C7E);outline:none;margin:6px 0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;
+    border:4px solid var(--teal);box-shadow:0 2px 8px rgba(14,58,82,.28);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--teal);cursor:pointer;
+  }
+  .scalebar{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* swelling toggle */
+  .togglebar{display:flex;gap:8px;margin-bottom:12px}
+  .togglebar button{
+    flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px;
+    font-family:inherit;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;
+  }
+  .togglebar button.on{border-color:var(--teal);background:var(--aqua);color:var(--teal-deep)}
+  .measure{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .field input[type=number]{
+    width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;
+    font-family:inherit;font-size:15px;color:var(--ink);background:#fff;
+  }
+  .field input:focus,textarea:focus{outline:none;border-color:var(--teal)}
+  .diff{font-size:12.5px;color:var(--muted);margin-top:9px}
+  .diff b{color:var(--amber)}
+
+  textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;
+    font-family:inherit;font-size:14px;min-height:74px;resize:vertical;color:var(--ink);
+  }
+
+  /* red flag card */
+  .card.flagcard{border-color:#F3C9C2;background:#FFF8F7}
+  .card.flagcard h2{color:#b8362b}
+  .chip.danger.on{border-color:var(--coral);background:var(--coral-bg);color:#b8362b}
+
+  /* banners */
+  .banner{border-radius:14px;padding:13px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+  .banner svg{flex:none;width:20px;height:20px;margin-top:1px}
+  .banner.emerg{background:var(--coral-bg);color:#9c2a20;border:1.5px solid var(--coral)}
+  .banner.watch{background:var(--amber-bg);color:#7a4d06;border:1.5px solid #EBC27A}
+  .banner b{font-weight:700}
+
+  /* save */
+  .save{
+    width:100%;border:0;border-radius:15px;padding:16px;cursor:pointer;
+    background:linear-gradient(180deg,#15B7C3,#0E8C98);color:#fff;
+    font-family:inherit;font-weight:700;font-size:16px;letter-spacing:.2px;
+    box-shadow:0 8px 20px rgba(14,140,152,.35);
+  }
+  .save:active{transform:translateY(1px)}
+  .savednote{text-align:center;font-size:12.5px;color:var(--green);font-weight:600;margin-top:10px;min-height:16px}
+
+  /* trends */
+  .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+  .stat .v{font-family:"Fraunces",serif;font-size:26px;font-weight:600;color:var(--teal-deep);line-height:1}
+  .stat .l{font-size:11px;color:var(--muted);font-weight:600;margin-top:5px;letter-spacing:.2px}
+  .chartcard{padding:16px 10px 12px}
+  .chartcard h2{padding:0 6px}
+  .chartcard .hint{padding:0 6px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;padding:0 6px;font-size:12px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  /* history */
+  .logitem{background:#fff;border:1px solid var(--line);border-radius:15px;margin-bottom:11px;box-shadow:var(--shadow);overflow:hidden}
+  .loghead{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer}
+  .pill{font-family:"Fraunces",serif;font-weight:600;font-size:18px;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .pill.lo{background:var(--green-bg);color:#0c6b46}
+  .pill.mid{background:var(--aqua-2);color:var(--teal-deep)}
+  .pill.hi{background:var(--coral-bg);color:#b8362b}
+  .loghead .meta{flex:1;min-width:0}
+  .loghead .d{font-weight:700;font-size:14px}
+  .loghead .s{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .flagtag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--amber-bg);color:#8a5806;letter-spacing:.3px}
+  .flagtag.em{background:var(--coral-bg);color:#b8362b}
+  .chev{color:var(--muted);transition:.15s}
+  .logbody{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}
+  .logitem.open .logbody{display:block}
+  .logitem.open .chev{transform:rotate(180deg)}
+  .kv{display:flex;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--muted);min-width:96px;font-weight:600}
+  .kv .v{flex:1}
+  .rowbtns{display:flex;gap:8px;margin-top:12px}
+  .rowbtns button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px;font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .rowbtns button.del{color:#b8362b;border-color:#F3C9C2}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .toolbar button,.toolbar .tbtn{flex:1 1 calc(50% - 4px);min-width:0;border:1.5px solid var(--teal);background:var(--aqua);color:var(--teal-deep);border-radius:12px;padding:11px 6px;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer;text-align:center;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1.2}
+  .toolbar button.secondary,.toolbar .tbtn.secondary{border-color:var(--line);background:#fff;color:var(--ink)}
+
+  .empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:14px}
+  .empty .big{font-size:34px;margin-bottom:8px}
+
+  .disclaimer{font-size:11.5px;color:var(--muted);line-height:1.5;padding:6px 4px 0}
+  .danger-zone{margin-top:6px}
+  .danger-zone button{width:100%;border:1.5px solid #F3C9C2;background:#fff;color:#b8362b;border-radius:12px;padding:11px;font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer}
+
+  @media (prefers-reduced-motion: no-preference){
+    .wavewater{animation:tide 7s ease-in-out infinite}
+    @keyframes tide{0%,100%{transform:translateX(0)}50%{transform:translateX(-18px)}}
+  }
+  @media(min-width:560px){ body{padding-bottom:0} nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Tide</h1><span class="dot">· right calf SVT</span>
+    </div>
+    <p class="sub">A 60-second daily read on your leg. One day is noise — the trend is the signal.</p>
+  </div>
+  <svg class="waves" viewBox="0 0 560 42" preserveAspectRatio="none">
+    <path class="wavewater" d="M-40 18 q 40 -14 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 V42 H-40 Z" fill="#F5FBFC" opacity=".55"/>
+    <path d="M-40 26 q 40 -12 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 V42 H-40 Z" fill="#F5FBFC"/>
+  </svg>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ CHECK-IN ============ -->
+  <section id="view-checkin" class="view active">
+    <div id="banner-slot"></div>
+
+    <div class="card">
+      <div class="eyebrow"><span class="n">1</span> Today</div>
+      <h2 id="dateLabel">Today's check-in</h2>
+      <p class="hint">Compared to yesterday, the leg feels…</p>
+      <div class="seg three" data-single="vs">
+        <button data-val="better" class="good-opt"><span class="em">🌤️</span>Better</button>
+        <button data-val="same"><span class="em">➖</span>Same</button>
+        <button data-val="worse" class="bad-opt"><span class="em">🌧️</span>Worse</button>
+      </div>
+      <div style="margin-top:12px">
+        <label class="field" style="display:block">
+          <span style="font-size:12px;font-weight:600;color:var(--muted)">Date</span>
+          <input type="date" id="entryDate" style="width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-family:inherit;font-size:14px;color:var(--ink)">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span class="n">2</span> Pain</div>
+      <h2>How bad is it right now?</h2>
+      <p class="hint">0 = none, 10 = worst imaginable.</p>
+      <div class="painwrap">
+        <div class="painnum"><span id="painVal">3</span><small id="painWord">mild</small></div>
+        <div class="slider">
+          <input type="range" id="pain" min="0" max="10" step="1" value="3">
+          <div class="scalebar"><span>0</span><span>5</span><span>10</span></div>
+        </div>
+      </div>
+      <p class="hint" style="margin:14px 0 6px">Where is it? <span style="color:var(--amber);font-weight:600)">(⚠ = worth flagging)</span></p>
+      <div class="chips" data-multi="loc">
+        <button class="chip" data-val="calf">Calf</button>
+        <button class="chip" data-val="behind-knee">Behind knee</button>
+        <button class="chip" data-val="hamstring">Hamstring</button>
+        <button class="chip" data-val="quad">Quad</button>
+        <button class="chip" data-val="ankle">Ankle / foot</button>
+        <button class="chip flag" data-val="spread-up">⚠ Spreading up toward thigh / groin</button>
+      </div>
+      <p class="hint" style="margin:14px 0 6px">What does it feel like?</p>
+      <div class="chips" data-multi="quality">
+        <button class="chip" data-val="dull">Dull / aching</button>
+        <button class="chip" data-val="throbbing">Throbbing</button>
+        <button class="chip" data-val="sharp">Sharp</button>
+        <button class="chip" data-val="cramping">Cramping</button>
+        <button class="chip" data-val="burning">Burning</button>
+        <button class="chip" data-val="heavy">Tight / heavy</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span class="n">3</span> The cord</div>
+      <h2>The firm vein you can feel</h2>
+      <p class="hint">SVT often feels like a hard, cord-like line under the skin. Whether it's getting longer or bigger is your best at-home read on the clot — that's the thing that decides Xarelto.</p>
+      <div class="seg two" data-single="cord">
+        <button data-val="cant">Can't feel it</button>
+        <button data-val="same">About the same</button>
+        <button data-val="smaller" class="good-opt">Smaller / softer</button>
+        <button data-val="bigger" class="warn-opt">⚠ Bigger / longer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span class="n">4</span> Swelling</div>
+      <h2>Is the leg puffy?</h2>
+      <p class="hint">Measure if you can — it's objective. No tape? Eyeball it.</p>
+      <div class="togglebar" data-single="swellmode">
+        <button data-val="measured" class="on">📏 I measured (cm)</button>
+        <button data-val="eye">👁️ By eye</button>
+      </div>
+      <div id="measureBlock">
+        <div class="measure">
+          <div class="field"><label>Right calf (affected)</label><input type="number" id="calfR" inputmode="decimal" step="0.1" placeholder="cm"></div>
+          <div class="field"><label>Left calf (compare)</label><input type="number" id="calfL" inputmode="decimal" step="0.1" placeholder="cm"></div>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Tip: mark a spot (e.g. 10 cm below the kneecap) and measure the same spot each day. A right–left gap over ~3 cm is worth mentioning.</p>
+        <div class="diff" id="calfDiff"></div>
+      </div>
+      <div id="eyeBlock" style="display:none">
+        <div class="seg two" data-single="swelleye">
+          <button data-val="none" class="good-opt">None</button>
+          <button data-val="mild">Mild puffiness</button>
+          <button data-val="noticeable">Noticeable</button>
+          <button data-val="significant" class="warn-opt">⚠ Significant</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span class="n">5</span> Skin &amp; surface</div>
+      <h2>Redness, warmth, skin</h2>
+      <p class="hint">Redness creeping outward, not shrinking, is a worsening sign.</p>
+      <p class="hint" style="margin:0 0 6px;font-weight:600;color:var(--ink)">Redness over the vein</p>
+      <div class="seg two" data-single="redness">
+        <button data-val="none" class="good-opt">None</button>
+        <button data-val="mild">Mild</button>
+        <button data-val="moderate">Moderate</button>
+        <button data-val="spreading" class="warn-opt">⚠ Spreading</button>
+      </div>
+      <p class="hint" style="margin:14px 0 6px;font-weight:600;color:var(--ink)">Warm to the touch over the area?</p>
+      <div class="seg two" data-single="warmth">
+        <button data-val="no">No</button>
+        <button data-val="yes">Yes</button>
+      </div>
+      <p class="hint" style="margin:14px 0 6px;font-weight:600;color:var(--ink)">Skin changes</p>
+      <div class="chips" data-multi="skin">
+        <button class="chip" data-val="normal">Looks normal</button>
+        <button class="chip" data-val="discolored">Discolored / darker</button>
+        <button class="chip" data-val="hard">Hard / firm</button>
+        <button class="chip" data-val="shiny">Shiny / tight</button>
+        <button class="chip" data-val="bruise">New bruising</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span class="n">6</span> Function</div>
+      <h2>Moving around</h2>
+      <p class="hint">Walking is fine and encouraged per your visit — this just tracks comfort.</p>
+      <p class="hint" style="margin:0 0 6px;font-weight:600;color:var(--ink)">Walking / weight-bearing</p>
+      <div class="seg two" data-single="mobility">
+        <button data-val="normal" class="good-opt">Normal</button>
+        <button data-val="stiff">Stiff but fine</button>
+        <button data-val="limited">Limited</button>
+        <button data-val="hard" class="warn-opt">⚠ Hard to bear weight</button>
+      </div>
+      <p class="hint" style="margin:14px 0 6px;font-weight:600;color:var(--ink)">What did you do today?</p>
+      <div class="chips" data-multi="activity">
+        <button class="chip" data-val="walked">Walked</button>
+        <button class="chip" data-val="sitting">Long sitting</button>
+        <button class="chip" data-val="standing">Long standing</button>
+        <button class="chip" data-val="bjj">BJJ / workout</button>
+        <button class="chip" data-val="travel">Travel / long car</button>
+        <button class="chip" data-val="elevated">Rested &amp; elevated</button>
+      </div>
+      <p class="hint" style="margin:14px 0 6px;font-weight:600;color:var(--ink)">Self-care today</p>
+      <div class="chips" data-multi="selfcare">
+        <button class="chip" data-val="ibuprofen">Ibuprofen</button>
+        <button class="chip" data-val="compress">Warm compress</button>
+        <button class="chip" data-val="elevation">Elevation</button>
+        <button class="chip" data-val="compression">Compression sock</button>
+        <button class="chip" data-val="xarelto">Xarelto</button>
+      </div>
+    </div>
+
+    <div class="card flagcard">
+      <div class="eyebrow" style="color:#b8362b"><span class="n" style="background:var(--coral-bg);color:#b8362b">!</span> Safety check</div>
+      <h2>Any of these today?</h2>
+      <p class="hint">Leave blank if none. The top row can signal a clot moving deeper or to the lungs — this is a tripwire, not a diagnosis.</p>
+      <div class="chips" data-multi="redflag">
+        <button class="chip danger" data-val="sob">🚨 Shortness of breath</button>
+        <button class="chip danger" data-val="chest">🚨 Chest pain</button>
+        <button class="chip danger" data-val="cough-blood">🚨 Coughing up blood</button>
+        <button class="chip flag" data-val="new-swelling">⚠ New / worse calf swelling</button>
+        <button class="chip flag" data-val="groin-red">⚠ Redness toward groin</button>
+        <button class="chip flag" data-val="severe-pain">⚠ Sudden severe pain</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span class="n">7</span> Notes</div>
+      <h2>Anything else</h2>
+      <p class="hint">A sentence is plenty. Context you'd tell Dr. Parsi.</p>
+      <textarea id="notes" placeholder="e.g. Cord feels about the same. Sat most of the day at work, walked at lunch, took ibuprofen at 6pm."></textarea>
+    </div>
+
+    <button class="save" id="saveBtn">Save today's check-in</button>
+    <div class="savednote" id="savedNote"></div>
+    <p class="disclaimer">This is a personal symptom log, not medical advice and not a diagnosis. If anything feels wrong, trust it — contact Dr. Parsi, your care team, or seek emergency care. Your follow-up is set for Jul 24.</p>
+  </section>
+
+  <!-- ============ TRENDS ============ -->
+  <section id="view-trends" class="view">
+    <div class="statrow">
+      <div class="stat"><div class="v" id="stDays">0</div><div class="l">days logged</div></div>
+      <div class="stat"><div class="v" id="stStreak">0</div><div class="l">day streak</div></div>
+      <div class="stat"><div class="v" id="stAvg">–</div><div class="l">avg pain (7d)</div></div>
+    </div>
+
+    <div class="card chartcard">
+      <h2>Pain tide</h2>
+      <p class="hint">Each drop is a day. Watch the waterline drift up or down.</p>
+      <div id="painChart"></div>
+    </div>
+
+    <div class="card chartcard" id="calfChartCard" style="display:none">
+      <h2>Calf circumference</h2>
+      <p class="hint">Right (affected) vs left. A widening gap is the thing to watch.</p>
+      <div id="calfChart"></div>
+      <div class="legend">
+        <span><i style="background:#11A8B5"></i>Right calf</span>
+        <span><i style="background:#9AB4BE"></i>Left calf</span>
+      </div>
+    </div>
+
+    <div class="card" id="flagSummary"></div>
+  </section>
+
+  <!-- ============ LOG ============ -->
+  <section id="view-log" class="view">
+    <div class="toolbar">
+      <button id="csvBtn">⬇ Export CSV</button>
+      <button id="summaryBtn">📋 Copy visit summary</button>
+      <button id="jsonExportBtn">💾 Save backup</button>
+      <button id="reportBtn">📄 Download report</button>
+      <label class="tbtn secondary" id="jsonImportBtn">📂 Load backup<input type="file" id="jsonImportFile" accept=".json" style="display:none"></label>
+    </div>
+    <div id="logList"></div>
+    <div class="card danger-zone" id="dangerZone" style="display:none">
+      <button id="clearBtn">Erase all data</button>
+      <p class="disclaimer">Data lives only in this browser on this device. Clearing it can't be undone. Export a CSV first if you want a backup.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="tab active" data-view="checkin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Check-in
+    </button>
+    <button class="tab" data-view="trends">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 3-6 6-6s3 6 6 6 3-4 6-4"/><path d="M3 21h18"/></svg>
+      Trends
+    </button>
+    <button class="tab" data-view="log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      Log
+    </button>
+  </div>
+</nav>
+
+<script>
+/* ---------- storage with in-memory fallback (so it previews + works on GitHub Pages) ---------- */
+var store=(function(){
+  var mem={},ok=true;
+  try{var k="__t";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){ok=false;}
+  return{
+    get:function(k){try{return ok?localStorage.getItem(k):mem[k];}catch(e){return mem[k];}},
+    set:function(k,v){try{ok?localStorage.setItem(k,v):(mem[k]=v);}catch(e){mem[k]=v;}}
+  };
+})();
+var KEY="tide.svt.entries.v1";
+function load(){try{return JSON.parse(store.get(KEY)||"[]");}catch(e){return [];}}
+function persist(arr){store.set(KEY,JSON.stringify(arr));}
+var entries=load();
+
+/* ---------- helpers ---------- */
+var PAIN_WORDS=["none","very mild","mild","mild","moderate","moderate","strong","strong","severe","severe","worst"];
+function todayStr(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function fmtDate(s){var p=s.split("-");var d=new Date(p[0],p[1]-1,p[2]);return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});}
+function $(s,c){return (c||document).querySelector(s);}
+function $all(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+
+/* ---------- form state ---------- */
+var form={};
+function resetForm(){
+  form={date:todayStr(),vs:null,pain:3,loc:[],quality:[],cord:null,
+    swellmode:"measured",calfR:"",calfL:"",swelleye:null,
+    redness:null,warmth:null,skin:[],mobility:null,activity:[],selfcare:[],redflag:[],notes:""};
+}
+resetForm();
+
+/* single-select groups */
+$all("[data-single]").forEach(function(group){
+  var key=group.getAttribute("data-single");
+  group.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    $all("button",group).forEach(function(x){x.classList.remove("on","good","bad","warn");});
+    b.classList.add("on");
+    if(b.classList.contains("good-opt"))b.classList.add("good");
+    if(b.classList.contains("bad-opt"))b.classList.add("bad");
+    if(b.classList.contains("warn-opt"))b.classList.add("warn");
+    form[key]=b.getAttribute("data-val");
+    if(key==="swellmode")toggleSwell(form.swellmode);
+    renderBanners();
+  });
+});
+/* multi-select groups */
+$all("[data-multi]").forEach(function(group){
+  var key=group.getAttribute("data-multi");
+  group.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var v=b.getAttribute("data-val");var i=form[key].indexOf(v);
+    if(i>=0){form[key].splice(i,1);b.classList.remove("on");}
+    else{form[key].push(v);b.classList.add("on");}
+    renderBanners();
+  });
+});
+
+$("#pain").addEventListener("input",function(){
+  form.pain=+this.value;$("#painVal").textContent=this.value;$("#painWord").textContent=PAIN_WORDS[this.value];
+});
+$("#entryDate").addEventListener("change",function(){
+  form.date=this.value;loadIntoForm(this.value);
+});
+$("#calfR").addEventListener("input",function(){form.calfR=this.value;calfDiff();});
+$("#calfL").addEventListener("input",function(){form.calfL=this.value;calfDiff();});
+$("#notes").addEventListener("input",function(){form.notes=this.value;});
+
+function toggleSwell(mode){
+  $("#measureBlock").style.display=mode==="measured"?"block":"none";
+  $("#eyeBlock").style.display=mode==="eye"?"block":"none";
+}
+function calfDiff(){
+  var r=parseFloat(form.calfR),l=parseFloat(form.calfL),el=$("#calfDiff");
+  if(!isNaN(r)&&!isNaN(l)){
+    var d=(r-l);
+    var s="Right is "+(d===0?"equal to":(Math.abs(d).toFixed(1)+" cm "+(d>0?"bigger than":"smaller than")))+" left.";
+    if(d>=3)s+=" <b>That gap is worth mentioning to Dr. Parsi.</b>";
+    el.innerHTML=s;
+  } else el.innerHTML="";
+}
+
+/* ---------- worsening logic ---------- */
+function watchFlags(f){
+  var w=[];
+  if(f.loc.indexOf("spread-up")>=0)w.push("pain spreading toward the thigh/groin");
+  if(f.cord==="bigger")w.push("the cord feels bigger or longer");
+  if(f.redness==="spreading")w.push("redness is spreading");
+  if(f.swellmode==="eye"&&f.swelleye==="significant")w.push("significant swelling");
+  if(f.redflag.indexOf("new-swelling")>=0)w.push("new or worse calf swelling");
+  if(f.redflag.indexOf("groin-red")>=0)w.push("redness toward the groin");
+  if(f.redflag.indexOf("severe-pain")>=0)w.push("sudden severe pain");
+  if(f.mobility==="hard")w.push("hard to bear weight");
+  return w;
+}
+function emergFlags(f){
+  var e=[];
+  if(f.redflag.indexOf("sob")>=0)e.push("shortness of breath");
+  if(f.redflag.indexOf("chest")>=0)e.push("chest pain");
+  if(f.redflag.indexOf("cough-blood")>=0)e.push("coughing up blood");
+  return e;
+}
+function renderBanners(){
+  var slot=$("#banner-slot");slot.innerHTML="";
+  var e=emergFlags(form),w=watchFlags(form);
+  if(e.length){
+    slot.innerHTML+='<div class="banner emerg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><div><b>These can signal a clot in the lungs.</b> '+cap(e.join(", "))+'. Don\'t wait on the log — seek emergency care or call 911 now.</div></div>';
+  }
+  if(w.length){
+    slot.innerHTML+='<div class="banner watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><div><b>Signs it may be extending.</b> You noted: '+w.join(", ")+'. This is the kind of change that moves you toward starting Xarelto or an earlier scan — worth a call to Dr. Parsi rather than waiting for Jul 24.</div></div>';
+  }
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* ---------- save / edit ---------- */
+$("#saveBtn").addEventListener("click",function(){
+  if(form.swellmode==="measured"){form.calfR=$("#calfR").value;form.calfL=$("#calfL").value;}
+  form.notes=$("#notes").value;
+  var i=entries.findIndex(function(x){return x.date===form.date;});
+  var rec=JSON.parse(JSON.stringify(form));
+  if(i>=0)entries[i]=rec; else entries.push(rec);
+  entries.sort(function(a,b){return a.date<b.date?1:-1;});
+  persist(entries);
+  var n=$("#savedNote");n.textContent=(i>=0?"Updated ":"Saved ")+fmtDate(form.date)+" ✓";
+  setTimeout(function(){n.textContent="";},2600);
+  renderAll();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+function loadIntoForm(date){
+  var rec=entries.find(function(x){return x.date===date;});
+  $("#dateLabel").textContent = date===todayStr() ? "Today's check-in" : "Editing "+fmtDate(date);
+  if(rec){form=JSON.parse(JSON.stringify(rec));} else {var keep=form.date;resetForm();form.date=date;}
+  paintForm();
+}
+function paintForm(){
+  $("#entryDate").value=form.date;
+  $("#pain").value=form.pain;$("#painVal").textContent=form.pain;$("#painWord").textContent=PAIN_WORDS[form.pain];
+  $("#notes").value=form.notes||"";
+  $("#calfR").value=form.calfR||"";$("#calfL").value=form.calfL||"";
+  toggleSwell(form.swellmode||"measured");calfDiff();
+  $all("[data-single]").forEach(function(g){
+    var key=g.getAttribute("data-single");
+    $all("button",g).forEach(function(b){
+      b.classList.remove("on","good","bad","warn");
+      if(form[key]===b.getAttribute("data-val")){
+        b.classList.add("on");
+        if(b.classList.contains("good-opt"))b.classList.add("good");
+        if(b.classList.contains("bad-opt"))b.classList.add("bad");
+        if(b.classList.contains("warn-opt"))b.classList.add("warn");
+      }
+    });
+  });
+  $all("[data-multi]").forEach(function(g){
+    var key=g.getAttribute("data-multi");
+    $all("button",g).forEach(function(b){
+      b.classList.toggle("on",(form[key]||[]).indexOf(b.getAttribute("data-val"))>=0);
+    });
+  });
+  renderBanners();
+}
+
+/* ---------- tabs ---------- */
+$all(".tab").forEach(function(t){
+  t.addEventListener("click",function(){
+    $all(".tab").forEach(function(x){x.classList.remove("active");});
+    t.classList.add("active");
+    var v=t.getAttribute("data-view");
+    $all(".view").forEach(function(s){s.classList.remove("active");});
+    $("#view-"+v).classList.add("active");
+    window.scrollTo({top:0});
+    if(v==="trends")renderTrends();
+    if(v==="log")renderLog();
+  });
+});
+
+/* ---------- charts (hand-rolled SVG) ---------- */
+function lineChart(opts){
+  var data=opts.data,W=opts.w||520,H=opts.h||150,pad=opts.pad||{t:14,r:12,b:22,l:26};
+  var min=opts.min,max=opts.max;
+  var iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  var n=data.length;
+  function X(i){return pad.l+(n<=1?iw/2:iw*i/(n-1));}
+  function Y(v){return pad.t+ih-(ih*(v-min)/(max-min||1));}
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">';
+  // gridlines
+  [min,(min+max)/2,max].forEach(function(g){
+    var y=Y(g);
+    svg+='<line x1="'+pad.l+'" y1="'+y+'" x2="'+(W-pad.r)+'" y2="'+y+'" stroke="#E4F1F3" stroke-width="1"/>';
+    svg+='<text x="'+(pad.l-6)+'" y="'+(y+3)+'" font-size="9" fill="#9DB6BE" text-anchor="end" font-family="Inter">'+(Math.round(g*10)/10)+'</text>';
+  });
+  if(opts.area){
+    var d="M "+X(0)+" "+Y(data[0].v);
+    for(var i=1;i<n;i++)d+=" L "+X(i)+" "+Y(data[i].v);
+    var fill=d+" L "+X(n-1)+" "+(pad.t+ih)+" L "+X(0)+" "+(pad.t+ih)+" Z";
+    svg+='<defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3FC4CE" stop-opacity=".55"/><stop offset="1" stop-color="#3FC4CE" stop-opacity=".06"/></linearGradient></defs>';
+    svg+='<path d="'+fill+'" fill="url(#tg)"/>';
+    svg+='<path d="'+d+'" fill="none" stroke="#0E8C98" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    for(var j=0;j<n;j++){
+      svg+='<circle cx="'+X(j)+'" cy="'+Y(data[j].v)+'" r="'+(j===n-1?4.5:3)+'" fill="#fff" stroke="#0E8C98" stroke-width="2"/>';
+    }
+  } else {
+    (opts.series||[]).forEach(function(s){
+      var dd=s.data,first=true,path="";
+      for(var k=0;k<dd.length;k++){
+        if(dd[k].v==null)continue;
+        path+=(first?"M ":" L ")+X(k)+" "+Y(dd[k].v);first=false;
+      }
+      if(path)svg+='<path d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+      for(var m=0;m<dd.length;m++)if(dd[m].v!=null)svg+='<circle cx="'+X(m)+'" cy="'+Y(dd[m].v)+'" r="3" fill="'+s.color+'"/>';
+    });
+  }
+  // x labels (first, mid, last)
+  if(n){
+    [0,Math.floor((n-1)/2),n-1].filter(function(v,i,a){return a.indexOf(v)===i;}).forEach(function(i){
+      svg+='<text x="'+X(i)+'" y="'+(H-6)+'" font-size="9" fill="#9DB6BE" text-anchor="middle" font-family="Inter">'+shortDate(data[i].date)+'</text>';
+    });
+  }
+  svg+='</svg>';
+  return svg;
+}
+function shortDate(s){var p=s.split("-");return (+p[1])+"/"+(+p[2]);}
+
+/* ---------- trends ---------- */
+function renderTrends(){
+  var asc=entries.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  $("#stDays").textContent=entries.length;
+  $("#stStreak").textContent=streak();
+  var last7=asc.slice(-7);
+  var avg=last7.length?(last7.reduce(function(s,e){return s+(+e.pain);},0)/last7.length):null;
+  $("#stAvg").textContent=avg==null?"–":(Math.round(avg*10)/10);
+
+  if(asc.length===0){
+    $("#painChart").innerHTML='<div class="empty"><div class="big">🌊</div>No readings yet. Save a check-in and your tide line starts here.</div>';
+    $("#calfChartCard").style.display="none";$("#flagSummary").innerHTML="";return;
+  }
+  var pdata=asc.slice(-30).map(function(e){return{date:e.date,v:+e.pain};});
+  $("#painChart").innerHTML=lineChart({data:pdata,area:true,min:0,max:10});
+
+  // calf chart if any measured data
+  var cdata=asc.filter(function(e){return e.swellmode==="measured"&&(e.calfR||e.calfL);}).slice(-30);
+  if(cdata.length>=2){
+    $("#calfChartCard").style.display="block";
+    var rs=cdata.map(function(e){return{date:e.date,v:e.calfR?parseFloat(e.calfR):null};});
+    var ls=cdata.map(function(e){return{date:e.date,v:e.calfL?parseFloat(e.calfL):null};});
+    var vals=cdata.reduce(function(a,e){if(e.calfR)a.push(parseFloat(e.calfR));if(e.calfL)a.push(parseFloat(e.calfL));return a;},[]);
+    var lo=Math.floor(Math.min.apply(null,vals)-1),hi=Math.ceil(Math.max.apply(null,vals)+1);
+    $("#calfChart").innerHTML=lineChart({data:cdata.map(function(e){return{date:e.date};}),min:lo,max:hi,
+      series:[{color:"#11A8B5",data:rs},{color:"#9AB4BE",data:ls}]});
+  } else $("#calfChartCard").style.display="none";
+
+  // flag frequency last 14d
+  var last14=asc.slice(-14),counts={};
+  last14.forEach(function(e){watchFlags(e).forEach(function(f){counts[f]=(counts[f]||0)+1;});});
+  var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];});
+  var fs=$("#flagSummary");
+  if(keys.length){
+    var html='<h2 style="font-family:Fraunces;font-weight:600;font-size:17px;margin:0 0 4px">Watch flags · last 14 days</h2><p class="hint">How often each worsening sign showed up.</p>';
+    keys.forEach(function(k){html+='<div class="kv"><span class="k" style="min-width:auto;flex:1">'+cap(k)+'</span><span class="v" style="flex:none;font-weight:700;color:var(--amber)">'+counts[k]+'×</span></div>';});
+    fs.innerHTML=html;fs.style.display="block";
+  } else {
+    fs.innerHTML='<div class="empty" style="padding:18px"><div class="big">✅</div>No worsening flags in the last 14 days. Steady.</div>';fs.style.display="block";
+  }
+}
+function streak(){
+  if(!entries.length)return 0;
+  var set={};entries.forEach(function(e){set[e.date]=1;});
+  var c=0,d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+  // allow streak to count from today or yesterday
+  var iso=d.toISOString().slice(0,10);
+  if(!set[iso]){d.setDate(d.getDate()-1);iso=d.toISOString().slice(0,10);if(!set[iso])return 0;}
+  while(set[iso]){c++;d.setDate(d.getDate()-1);iso=d.toISOString().slice(0,10);}
+  return c;
+}
+
+/* ---------- log ---------- */
+var LABELS={
+  vs:{better:"Better",same:"Same",worse:"Worse"},
+  cord:{cant:"Can't feel it",same:"About the same",smaller:"Smaller/softer",bigger:"Bigger/longer"},
+  redness:{none:"None",mild:"Mild",moderate:"Moderate",spreading:"Spreading"},
+  mobility:{normal:"Normal",stiff:"Stiff but fine",limited:"Limited",hard:"Hard to bear weight"},
+  swelleye:{none:"None",mild:"Mild",noticeable:"Noticeable",significant:"Significant"},
+  warmth:{yes:"Yes",no:"No"}
+};
+var NICE={calf:"calf","behind-knee":"behind knee",hamstring:"hamstring",quad:"quad",ankle:"ankle/foot","spread-up":"spreading up",
+  dull:"dull/aching",throbbing:"throbbing",sharp:"sharp",cramping:"cramping",burning:"burning",heavy:"tight/heavy",
+  normal:"normal",discolored:"discolored",hard:"hard/firm",shiny:"shiny/tight",bruise:"bruising",
+  walked:"walked",sitting:"long sitting",standing:"long standing",bjj:"BJJ/workout",travel:"travel",elevated:"elevated",
+  ibuprofen:"ibuprofen",compress:"warm compress",elevation:"elevation",compression:"compression sock",xarelto:"Xarelto",
+  sob:"shortness of breath",chest:"chest pain","cough-blood":"coughing blood","new-swelling":"new swelling","groin-red":"redness→groin","severe-pain":"severe pain"};
+function nice(a){return (a||[]).map(function(x){return NICE[x]||x;}).join(", ");}
+
+function renderLog(){
+  var list=$("#logList");
+  if(!entries.length){list.innerHTML='<div class="empty"><div class="big">📖</div>Your log is empty. Saved check-ins land here, newest first.</div>';$("#dangerZone").style.display="none";return;}
+  $("#dangerZone").style.display="block";
+  list.innerHTML=entries.map(function(e,idx){
+    var p=+e.pain,cls=p<=3?"lo":(p<=6?"mid":"hi");
+    var em=emergFlags(e),w=watchFlags(e);
+    var tag=em.length?'<span class="flagtag em">⚠ urgent sx</span>':(w.length?'<span class="flagtag">'+w.length+' flag'+(w.length>1?"s":"")+'</span>':"");
+    var sw=e.swellmode==="measured"?((e.calfR?("R "+e.calfR+"cm"):"")+(e.calfL?(" / L "+e.calfL+"cm"):"")):("by eye: "+(LABELS.swelleye[e.swelleye]||"–"));
+    return '<div class="logitem" data-i="'+idx+'">'+
+      '<div class="loghead">'+
+        '<div class="pill '+cls+'">'+p+'</div>'+
+        '<div class="meta"><div class="d">'+fmtDate(e.date)+(e.vs?' · '+LABELS.vs[e.vs]:'')+'</div>'+
+        '<div class="s">'+(nice(e.loc)||"no location noted")+'</div></div>'+
+        tag+
+        '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>'+
+      '</div>'+
+      '<div class="logbody">'+
+        kv("Pain",p+"/10 ("+PAIN_WORDS[p]+")")+
+        kv("Quality",nice(e.quality)||"–")+
+        kv("Cord",LABELS.cord[e.cord]||"–")+
+        kv("Swelling",sw)+
+        kv("Redness",LABELS.redness[e.redness]||"–")+
+        kv("Warmth",LABELS.warmth[e.warmth]||"–")+
+        kv("Skin",nice(e.skin)||"–")+
+        kv("Walking",LABELS.mobility[e.mobility]||"–")+
+        kv("Activity",nice(e.activity)||"–")+
+        kv("Self-care",nice(e.selfcare)||"–")+
+        (e.redflag&&e.redflag.length?kv("⚠ Flags",nice(e.redflag)):"")+
+        (e.notes?kv("Notes",e.notes):"")+
+        '<div class="rowbtns"><button class="edit">Edit this day</button><button class="del">Delete</button></div>'+
+      '</div></div>';
+  }).join("");
+  $all(".logitem").forEach(function(it){
+    var i=+it.getAttribute("data-i");
+    $(".loghead",it).addEventListener("click",function(){it.classList.toggle("open");});
+    $(".edit",it).addEventListener("click",function(ev){
+      ev.stopPropagation();
+      $all(".tab").forEach(function(x){x.classList.remove("active");});
+      $('.tab[data-view="checkin"]').classList.add("active");
+      $all(".view").forEach(function(s){s.classList.remove("active");});
+      $("#view-checkin").classList.add("active");
+      $("#entryDate").value=entries[i].date;loadIntoForm(entries[i].date);
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    $(".del",it).addEventListener("click",function(ev){
+      ev.stopPropagation();
+      if(confirm("Delete "+fmtDate(entries[i].date)+"?")){entries.splice(i,1);persist(entries);renderAll();}
+    });
+  });
+}
+function kv(k,v){return '<div class="kv"><span class="k">'+k+'</span><span class="v">'+esc(v)+'</span></div>';}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+/* ---------- export ---------- */
+$("#csvBtn").addEventListener("click",function(){
+  if(!entries.length)return alert("Nothing to export yet.");
+  var cols=["date","vs_yesterday","pain_0_10","pain_location","pain_quality","cord","swell_mode","calf_R_cm","calf_L_cm","swell_byeye","redness","warmth","skin","mobility","activity","self_care","red_flags","notes"];
+  var rows=entries.slice().sort(function(a,b){return a.date<b.date?-1:1;}).map(function(e){
+    return [e.date,e.vs||"",e.pain,(e.loc||[]).join("; "),(e.quality||[]).join("; "),e.cord||"",e.swellmode||"",e.calfR||"",e.calfL||"",e.swelleye||"",e.redness||"",e.warmth||"",(e.skin||[]).join("; "),e.mobility||"",(e.activity||[]).join("; "),(e.selfcare||[]).join("; "),(e.redflag||[]).join("; "),(e.notes||"").replace(/\n/g," ")]
+      .map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");
+  });
+  dl("tide-svt-log.csv",cols.join(",")+"\n"+rows.join("\n"));
+});
+function dl(name,text){
+  var b=new Blob([text],{type:"text/plain"}),u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+}
+$("#summaryBtn").addEventListener("click",function(){
+  if(!entries.length)return alert("Nothing to summarize yet.");
+  var asc=entries.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  var first=asc[0],last=asc[asc.length-1];
+  var pains=asc.map(function(e){return +e.pain;});
+  var avg=(pains.reduce(function(s,v){return s+v;},0)/pains.length);
+  var last7=asc.slice(-7),prev7=asc.slice(-14,-7);
+  var a7=last7.length?last7.reduce(function(s,e){return s+ +e.pain;},0)/last7.length:null;
+  var p7=prev7.length?prev7.reduce(function(s,e){return s+ +e.pain;},0)/prev7.length:null;
+  var dir=(a7!=null&&p7!=null)?(a7>p7+0.3?"trending up":(a7<p7-0.3?"trending down":"steady")):"n/a";
+  var vsC={better:0,same:0,worse:0};asc.forEach(function(e){if(e.vs)vsC[e.vs]++;});
+  var flagC={};asc.forEach(function(e){watchFlags(e).forEach(function(f){flagC[f]=(flagC[f]||0)+1;});});
+  var careC={};asc.forEach(function(e){(e.selfcare||[]).forEach(function(c){careC[c]=(careC[c]||0)+1;});});
+  var calf=asc.filter(function(e){return e.swellmode==="measured"&&e.calfR;});
+  var calfLine="";
+  if(calf.length>=1){
+    var cf=calf[0],cl=calf[calf.length-1];
+    calfLine="Right calf: "+cf.calfR+" cm ("+shortDate(cf.date)+") → "+cl.calfR+" cm ("+shortDate(cl.date)+")"+(cl.calfL?(", left "+cl.calfL+" cm"):"")+".\n";
+  }
+  var t="";
+  t+="SVT SYMPTOM LOG — Kyle Quilantang\n";
+  t+="Right calf (lesser saphenous). "+first.date+" to "+last.date+" · "+asc.length+" entries.\n\n";
+  t+="PAIN (0-10): avg "+(Math.round(avg*10)/10)+", range "+Math.min.apply(null,pains)+"-"+Math.max.apply(null,pains)+", latest "+last.pain+". Last 7d avg "+(a7!=null?Math.round(a7*10)/10:"-")+" ("+dir+").\n";
+  t+="SELF-RATED vs prior day: "+vsC.better+" better / "+vsC.same+" same / "+vsC.worse+" worse.\n";
+  if(calfLine)t+=calfLine;
+  t+="\nWORSENING FLAGS LOGGED:\n";
+  var fk=Object.keys(flagC);
+  t+= fk.length? fk.map(function(k){return "  - "+cap(k)+": "+flagC[k]+" day(s)";}).join("\n")+"\n" : "  - none\n";
+  t+="\nSELF-CARE FREQUENCY:\n";
+  var ck=Object.keys(careC);
+  t+= ck.length? ck.map(function(k){return "  - "+(NICE[k]||k)+": "+careC[k]+" day(s)";}).join("\n")+"\n" : "  - none logged\n";
+  var notable=asc.filter(function(e){return e.notes;}).slice(-4);
+  if(notable.length){t+="\nRECENT NOTES:\n"+notable.map(function(e){return "  "+shortDate(e.date)+": "+e.notes;}).join("\n")+"\n";}
+  t+="\n(Personal log — not a diagnosis.)";
+  copy(t);
+});
+function copy(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){flash("Summary copied to clipboard ✓");},function(){fallbackCopy(t);});
+  } else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();try{document.execCommand("copy");flash("Summary copied ✓");}catch(e){alert(t);}ta.remove();
+}
+function flash(msg){
+  var d=document.createElement("div");d.textContent=msg;
+  d.style.cssText="position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0E3A52;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+  document.body.appendChild(d);setTimeout(function(){d.remove();},2200);
+}
+$("#clearBtn").addEventListener("click",function(){
+  if(confirm("Erase ALL check-ins permanently? Export a CSV first if you want a backup.")){
+    entries=[];persist(entries);renderAll();$all(".tab")[0].click();
+  }
+});
+
+/* ---------- JSON backup export ---------- */
+$("#jsonExportBtn").addEventListener("click",function(){
+  if(!entries.length)return alert("Nothing to export yet.");
+  var data={app:"Tide SVT Tracker",version:1,exported:new Date().toISOString(),
+    condition:"Right calf SVT (lesser saphenous vein)",
+    entries:entries.slice().sort(function(a,b){return a.date<b.date?-1:1;})};
+  dl("tide-svt-backup-"+todayStr()+".json",JSON.stringify(data,null,2));
+  flash("Backup saved ✓");
+});
+
+/* ---------- JSON backup import ---------- */
+$("#jsonImportFile").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var data=JSON.parse(ev.target.result);
+      var imported=Array.isArray(data)?data:(data.entries||[]);
+      if(!imported.length){alert("No entries found in that file.");return;}
+      if(!confirm("Merge "+imported.length+" entries into your current log? (Your existing entries won't be deleted — only conflicts on the same date will be overwritten by the import.)"))return;
+      var merged=entries.slice();
+      imported.forEach(function(rec){
+        var i=merged.findIndex(function(x){return x.date===rec.date;});
+        if(i>=0)merged[i]=rec; else merged.push(rec);
+      });
+      merged.sort(function(a,b){return a.date<b.date?1:-1;});
+      entries=merged;persist(entries);renderAll();renderLog();
+      flash("Loaded "+imported.length+" entries ✓");
+    }catch(err){alert("Couldn't read that file — make sure it's a Tide JSON backup.");}
+    e.target.value="";
+  };
+  reader.readAsText(file);
+});
+
+/* ---------- Markdown report download ---------- */
+$("#reportBtn").addEventListener("click",function(){
+  if(!entries.length)return alert("Nothing to report yet.");
+  var asc=entries.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  var pains=asc.map(function(e){return +e.pain;});
+  var avg=pains.reduce(function(s,v){return s+v;},0)/pains.length;
+  var last7=asc.slice(-7);
+  var a7=last7.length?last7.reduce(function(s,e){return s+ +e.pain;},0)/last7.length:null;
+  var prev7=asc.slice(-14,-7);
+  var p7=prev7.length?prev7.reduce(function(s,e){return s+ +e.pain;},0)/prev7.length:null;
+  var dir=(a7!=null&&p7!=null)?(a7>p7+0.3?"📈 trending up":(a7<p7-0.3?"📉 trending down":"➡ steady")):"n/a";
+  var vsC={better:0,same:0,worse:0};
+  asc.forEach(function(e){if(e.vs)vsC[e.vs]++;});
+  var flagC={};
+  asc.forEach(function(e){watchFlags(e).forEach(function(f){flagC[f]=(flagC[f]||0)+1;});});
+  var careC={};
+  asc.forEach(function(e){(e.selfcare||[]).forEach(function(c){careC[c]=(careC[c]||0)+1;});});
+
+  var L=[];
+  L.push("# Tide — SVT Symptom Report");
+  L.push("> **Condition:** Right calf SVT (lesser saphenous vein)  ");
+  L.push("> **Period:** "+asc[0].date+" → "+asc[asc.length-1].date+" ("+asc.length+" entries)  ");
+  L.push("> **Generated:** "+new Date().toLocaleDateString()+"  ");
+  L.push("> Next hematology follow-up: Jul 24, 2026 — Dr. Hooman Parsi");
+  L.push("");
+  L.push("---");
+  L.push("");
+  L.push("## Summary");
+  L.push("");
+  L.push("| Metric | Value |");
+  L.push("|---|---|");
+  L.push("| Days logged | "+asc.length+" |");
+  L.push("| Pain — overall avg | "+(Math.round(avg*10)/10)+"/10 |");
+  if(a7!=null)L.push("| Pain — last 7d avg | "+(Math.round(a7*10)/10)+"/10 ("+dir+") |");
+  L.push("| Pain — range | "+Math.min.apply(null,pains)+" – "+Math.max.apply(null,pains)+"/10 |");
+  L.push("| Most recent pain | "+asc[asc.length-1].pain+"/10 |");
+  L.push("| Better vs. prior day | "+vsC.better+" day(s) |");
+  L.push("| Same | "+vsC.same+" day(s) |");
+  L.push("| Worse | "+vsC.worse+" day(s) |");
+  L.push("");
+
+  var calf=asc.filter(function(e){return e.swellmode==="measured"&&e.calfR;});
+  if(calf.length){
+    L.push("## Calf Measurements");
+    L.push("");
+    L.push("| Date | Right calf (cm) | Left calf (cm) | R−L gap |");
+    L.push("|---|---|---|---|");
+    calf.forEach(function(e){
+      var gap=(e.calfR&&e.calfL)?((parseFloat(e.calfR)-parseFloat(e.calfL)).toFixed(1)+" cm"):"–";
+      L.push("| "+e.date+" | "+e.calfR+" | "+(e.calfL||"–")+" | "+gap+" |");
+    });
+    L.push("");
+  }
+
+  L.push("## Watch Flags");
+  L.push("");
+  var fk=Object.keys(flagC).sort(function(a,b){return flagC[b]-flagC[a];});
+  if(fk.length){fk.forEach(function(k){L.push("- **"+cap(k)+"** — "+flagC[k]+" day(s)");});}
+  else L.push("- No worsening flags logged.");
+  L.push("");
+
+  L.push("## Self-Care Frequency");
+  L.push("");
+  var ck=Object.keys(careC);
+  if(ck.length){ck.forEach(function(k){L.push("- "+(NICE[k]||k)+" — "+careC[k]+" day(s)");});}
+  else L.push("- Nothing logged yet.");
+  L.push("");
+
+  L.push("---");
+  L.push("");
+  L.push("## Daily Entry Log");
+  L.push("");
+  asc.forEach(function(e){
+    var em=emergFlags(e),w=watchFlags(e);
+    L.push("### "+fmtDate(e.date)+(e.vs?" · "+cap(e.vs)+" than yesterday":""));
+    L.push("");
+    L.push("| Field | Value |");
+    L.push("|---|---|");
+    L.push("| Pain | "+e.pain+"/10 — "+PAIN_WORDS[e.pain]+" |");
+    if(e.loc&&e.loc.length)L.push("| Location | "+nice(e.loc)+" |");
+    if(e.quality&&e.quality.length)L.push("| Quality | "+nice(e.quality)+" |");
+    if(e.cord)L.push("| Cord | "+(LABELS.cord[e.cord]||e.cord)+" |");
+    if(e.swellmode==="measured"&&(e.calfR||e.calfL)){
+      L.push("| Calf — R | "+(e.calfR||"–")+" cm |");
+      L.push("| Calf — L | "+(e.calfL||"–")+" cm |");
+      if(e.calfR&&e.calfL)L.push("| R−L gap | "+(parseFloat(e.calfR)-parseFloat(e.calfL)).toFixed(1)+" cm |");
+    }
+    if(e.swellmode==="eye"&&e.swelleye)L.push("| Swelling (by eye) | "+(LABELS.swelleye[e.swelleye]||e.swelleye)+" |");
+    if(e.redness)L.push("| Redness | "+(LABELS.redness[e.redness]||e.redness)+" |");
+    if(e.warmth)L.push("| Warmth | "+(LABELS.warmth[e.warmth]||e.warmth)+" |");
+    if(e.skin&&e.skin.length)L.push("| Skin | "+nice(e.skin)+" |");
+    if(e.mobility)L.push("| Mobility | "+(LABELS.mobility[e.mobility]||e.mobility)+" |");
+    if(e.activity&&e.activity.length)L.push("| Activity | "+nice(e.activity)+" |");
+    if(e.selfcare&&e.selfcare.length)L.push("| Self-care | "+nice(e.selfcare)+" |");
+    if(w.length)L.push("| ⚠ Watch flags | "+w.join("; ")+" |");
+    if(em.length)L.push("| 🚨 Urgent flags | "+em.join("; ")+" |");
+    if(e.notes)L.push("| Notes | "+e.notes.replace(/\n/g," ")+" |");
+    L.push("");
+  });
+
+  L.push("---");
+  L.push("*Personal symptom log generated by Tide. Not medical advice or a diagnosis.*");
+
+  dl("tide-svt-report-"+todayStr()+".md",L.join("\n"));
+  flash("Report downloaded ✓");
+});
+
+/* ---------- boot ---------- */
+function renderAll(){if($("#view-trends").classList.contains("active"))renderTrends();if($("#view-log").classList.contains("active"))renderLog();}
+loadIntoForm(todayStr());
+</script>
+</body>
+</html>
